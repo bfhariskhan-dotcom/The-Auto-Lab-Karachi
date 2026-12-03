@@ -9,7 +9,7 @@ export const DEFAULT_BOOTSTRAP_DATA: PublicBootstrapData = {
     whatsapp: '923128731401',
     email: 'info@theautolabkarachi.pk',
     address: 'LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
-    hours: 'Monday – Saturday · 10:00 AM – 8:00 PM',
+    hours: 'Appointment Based · Mon – Sat',
     facebookUrl: 'https://www.facebook.com/share/1HfDuipSjb/?mibextid=wwXIfr',
     instagramUrl: 'https://www.instagram.com/theautolabkarachi?knvt=MXFyNm9ybTBlbXVibA%3D%3D&utm_source=qr',
     tiktokUrl:
@@ -18,9 +18,9 @@ export const DEFAULT_BOOTSTRAP_DATA: PublicBootstrapData = {
     linkedinUrl: '',
     announcementItems: [
       'Mercedes-Benz · BMW · Audi · Porsche · Volkswagen Specialists in Karachi',
+      'New Workshop Equipment: Dedicated OEM ECM / PCM Programming & Coding',
+      'Appointment-Based Workshop Visits — Book Online or WhatsApp +92 312 8731401',
       'Workshop Address: LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
-      'Computerized OEM Diagnostics & Complete Mechanical Repairs',
-      'Book Your Workshop Inspection Today — Call or WhatsApp +92 312 8731401',
     ],
     serviceAreas: [
       'Bagh-e-Malir & Jamia Millia Road',
@@ -314,6 +314,78 @@ export const DEFAULT_BOOTSTRAP_DATA: PublicBootstrapData = {
       priceNote: 'Tailored service packages',
       published: true,
       sortOrder: 6,
+    },
+    {
+      id: 7,
+      slug: 'ecm-pcm-programming',
+      title: 'ECM / PCM Programming',
+      category: 'Programming',
+      shortDescription: 'OEM ECM & PCM coding, cloning & calibration with newly acquired bench equipment.',
+      overview:
+        'We recently invested in dedicated, genuine ECM and PCM programming hardware to handle factory software updates, module cloning, VIN matching, and calibration for modern Mercedes-Benz, BMW, Audi, and European control units.',
+      imageUrl: '/src/assets/images/service_ecm_programming_1796324882671.jpg',
+      features: [
+        'Dedicated OEM ECM / PCM bench & OBD programming',
+        'Control module cloning, EEPROM backup & VIN coding',
+        'Factory firmware updates & adaptation resets',
+        'Immobilizer & replacement ECU synchronization',
+      ],
+      benefits: [
+        'Backed by new dedicated programming hardware',
+        'Safe full backup before any flash operation',
+        'Avoids dealership wait times in Karachi',
+      ],
+      processSteps: [
+        { title: 'Module Read & Backup', description: 'Capture full original EEPROM and flash data safely.' },
+        { title: 'OEM Programming', description: 'Flash calibration, clone data, or sync replacement ECU/PCM.' },
+        { title: 'Vehicle Verification', description: 'Clear faults and confirm clean start and drivability.' },
+      ],
+      faqs: [
+        {
+          question: 'Do you have dedicated equipment for ECM / PCM programming?',
+          answer:
+            'Yes. We have recently invested in proper factory-grade ECM and PCM programming hardware for safe module coding, cloning, and calibration.',
+        },
+      ],
+      priceNote: 'Quoted per vehicle & module',
+      published: true,
+      sortOrder: 7,
+    },
+    {
+      id: 8,
+      slug: 'modifications-body-work',
+      title: 'Modifications & Body Work',
+      category: 'Body & Styling',
+      shortDescription: 'Custom styling, aero kits, panel alignment, denting & factory-finish bodywork.',
+      overview:
+        'From clean OEM+ aesthetic upgrades and carbon aero fitment to precision denting, paintwork, and body panel alignment, our bodywork team maintains factory gaps and finish quality.',
+      imageUrl: '/src/assets/images/service_modifications_bodywork_1796324882502.jpg',
+      features: [
+        'OEM+ body kits, bumpers & aero component fitment',
+        'Precision denting, panel alignment & restoration',
+        'Color-matched paintwork & clear-coat finishing',
+        'Exhaust tips, grilles & exterior trim upgrades',
+      ],
+      benefits: [
+        'Clean factory-tight panel gaps & mounting',
+        'Curated upgrades tailored to European styling',
+        'Single workshop for mechanical + body work',
+      ],
+      processSteps: [
+        { title: 'Design & Fitment Plan', description: 'Review desired upgrades or body repair scope.' },
+        { title: 'Prep & Alignment', description: 'Test-fit components and prep panels cleanly.' },
+        { title: 'Finish & Inspection', description: 'Complete paint/fitment and inspect under bay lights.' },
+      ],
+      faqs: [
+        {
+          question: 'Can you handle both exterior modifications and accident bodywork?',
+          answer:
+            'Yes, we perform both tasteful European styling upgrades as well as precision denting, painting, and panel restoration.',
+        },
+      ],
+      priceNote: 'Custom project estimate',
+      published: true,
+      sortOrder: 8,
     },
   ],
   projects: [

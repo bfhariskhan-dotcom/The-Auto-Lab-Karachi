@@ -3,25 +3,7 @@ import { ArrowUpRight, Check, MapPin, ShieldCheck, Wrench } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { BrandImage } from '../components/BrandImage';
 import { MotionReveal } from '../components/MotionReveal';
-
-const WORKSHOP_GALLERY = [
-  {
-    src: 'https://i.postimg.cc/vBccHkB0/Whats-App-Image-2026-12-03-at-4-37-53-PM.jpg',
-    alt: 'The Auto Lab Karachi workshop bay',
-  },
-  {
-    src: 'https://i.postimg.cc/JnGG4vnP/Whats-App-Image-2026-12-03-at-4-35-40-PM.jpg',
-    alt: 'Engine bay diagnostics at The Auto Lab',
-  },
-  {
-    src: 'https://i.postimg.cc/ZRCCK2Rj/Whats-App-Image-2026-12-03-at-4-35-44-PM.jpg',
-    alt: 'European mechanical maintenance bay',
-  },
-  {
-    src: 'https://i.postimg.cc/B6XXQk6p/Whats-App-Image-2026-12-03-at-4-35-50-PM.jpg',
-    alt: 'Suspension and brake care at The Auto Lab Karachi',
-  },
-];
+import { CEO_VISION_IMAGE } from '../data/galleryMedia';
 
 export function AboutPage() {
   const { data } = useSite();
@@ -47,23 +29,26 @@ export function AboutPage() {
       <section className="py-16 sm:py-24">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <MotionReveal direction="right" className="lg:col-span-6">
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
-              {WORKSHOP_GALLERY.map((photo, i) => (
-                <div
-                  key={i}
-                  className="aspect-[4/3] rounded-lg overflow-hidden border border-white/10 bg-[#121212]"
-                >
-                  <BrandImage
-                    src={photo.src}
-                    alt={photo.alt}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-              ))}
+            <div className="rounded-xl overflow-hidden border border-white/15 bg-[#121212] aspect-[4/3] shadow-2xl">
+              <BrandImage
+                src={CEO_VISION_IMAGE}
+                alt="CEO Vision — The Auto Lab Karachi"
+                className="w-full h-full object-cover"
+              />
             </div>
           </MotionReveal>
 
           <MotionReveal direction="left" className="lg:col-span-6 space-y-6 flex flex-col justify-center">
+            <div className="bg-[#121212] border border-white/10 rounded-lg p-6 space-y-2.5">
+              <div className="flex items-center gap-2 text-[#ff4148] text-xs font-semibold uppercase tracking-wider">
+                <ShieldCheck className="w-4 h-4" />
+                <span>CEO’s Vision</span>
+              </div>
+              <p className="text-sm sm:text-base text-neutral-200 leading-relaxed">
+                {settings.aboutVision}
+              </p>
+            </div>
+
             <div className="bg-[#121212] border border-white/10 rounded-lg p-6 space-y-2.5">
               <div className="flex items-center gap-2 text-[#ff4148] text-xs font-semibold uppercase tracking-wider">
                 <Wrench className="w-4 h-4" />
@@ -71,16 +56,6 @@ export function AboutPage() {
               </div>
               <p className="text-sm sm:text-base text-neutral-200 leading-relaxed">
                 {settings.aboutMission}
-              </p>
-            </div>
-
-            <div className="bg-[#121212] border border-white/10 rounded-lg p-6 space-y-2.5">
-              <div className="flex items-center gap-2 text-[#ff4148] text-xs font-semibold uppercase tracking-wider">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Our Vision</span>
-              </div>
-              <p className="text-sm sm:text-base text-neutral-200 leading-relaxed">
-                {settings.aboutVision}
               </p>
             </div>
 

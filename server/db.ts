@@ -147,7 +147,7 @@ const DEFAULT_SETTINGS = {
   whatsapp: '923128731401',
   email: 'info@theautolabkarachi.pk',
   address: 'LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
-  hours: 'Monday – Saturday · 10:00 AM – 8:00 PM',
+  hours: 'Appointment Based · Mon – Sat',
   facebookUrl: 'https://www.facebook.com/share/1HfDuipSjb/?mibextid=wwXIfr',
   instagramUrl: 'https://www.instagram.com/theautolabkarachi?knvt=MXFyNm9ybTBlbXVibA%3D%3D&utm_source=qr',
   tiktokUrl:
@@ -156,9 +156,9 @@ const DEFAULT_SETTINGS = {
   linkedinUrl: '',
   announcementItems: [
     'Mercedes-Benz · BMW · Audi · Porsche · Volkswagen Specialists in Karachi',
+    'New Workshop Equipment: Dedicated OEM ECM / PCM Programming & Coding',
+    'Appointment-Based Workshop Visits — Book Online or WhatsApp +92 312 8731401',
     'Workshop Address: LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
-    'Computerized OEM Diagnostics & Complete Mechanical Repairs',
-    'Book Your Workshop Inspection Today — Call or WhatsApp +92 312 8731401',
   ],
   serviceAreas: [
     'Bagh-e-Malir & Jamia Millia Road',
@@ -469,6 +469,72 @@ function seedDefaults() {
       'Tailored service packages',
       6
     );
+
+    insertService.run(
+      'ecm-pcm-programming',
+      'ECM / PCM Programming',
+      'Programming',
+      'OEM ECM & PCM coding, cloning & calibration with newly acquired bench equipment.',
+      'We recently invested in dedicated, genuine ECM and PCM programming hardware to handle factory software updates, module cloning, VIN matching, and calibration for modern Mercedes-Benz, BMW, Audi, and European control units.',
+      '/src/assets/images/service_ecm_programming_1796324882671.jpg',
+      JSON.stringify([
+        'Dedicated OEM ECM / PCM bench & OBD programming',
+        'Control module cloning, EEPROM backup & VIN coding',
+        'Factory firmware updates & adaptation resets',
+        'Immobilizer & replacement ECU synchronization',
+      ]),
+      JSON.stringify([
+        'Backed by new dedicated programming hardware',
+        'Safe full backup before any flash operation',
+        'Avoids dealership wait times in Karachi',
+      ]),
+      JSON.stringify([
+        { title: 'Module Read & Backup', description: 'Capture full original EEPROM and flash data safely.' },
+        { title: 'OEM Programming', description: 'Flash calibration, clone data, or sync replacement ECU/PCM.' },
+        { title: 'Vehicle Verification', description: 'Clear faults and confirm clean start and drivability.' },
+      ]),
+      JSON.stringify([
+        {
+          question: 'Do you have dedicated equipment for ECM / PCM programming?',
+          answer: 'Yes. We have recently invested in proper factory-grade ECM and PCM programming hardware for safe module coding, cloning, and calibration.',
+        },
+      ]),
+      'Quoted per vehicle & module',
+      7
+    );
+
+    insertService.run(
+      'modifications-body-work',
+      'Modifications & Body Work',
+      'Body & Styling',
+      'Custom styling, aero kits, panel alignment, denting & factory-finish bodywork.',
+      'From clean OEM+ aesthetic upgrades and carbon aero fitment to precision denting, paintwork, and body panel alignment, our bodywork team maintains factory gaps and finish quality.',
+      '/src/assets/images/service_modifications_bodywork_1796324882502.jpg',
+      JSON.stringify([
+        'OEM+ body kits, bumpers & aero component fitment',
+        'Precision denting, panel alignment & restoration',
+        'Color-matched paintwork & clear-coat finishing',
+        'Exhaust tips, grilles & exterior trim upgrades',
+      ]),
+      JSON.stringify([
+        'Clean factory-tight panel gaps & mounting',
+        'Curated upgrades tailored to European styling',
+        'Single workshop for mechanical + body work',
+      ]),
+      JSON.stringify([
+        { title: 'Design & Fitment Plan', description: 'Review desired upgrades or body repair scope.' },
+        { title: 'Prep & Alignment', description: 'Test-fit components and prep panels cleanly.' },
+        { title: 'Finish & Inspection', description: 'Complete paint/fitment and inspect under bay lights.' },
+      ]),
+      JSON.stringify([
+        {
+          question: 'Can you handle both exterior modifications and accident bodywork?',
+          answer: 'Yes, we perform both tasteful European styling upgrades as well as precision denting, painting, and panel restoration.',
+        },
+      ]),
+      'Custom project estimate',
+      8
+    );
   }
 
   const projectCount = (
@@ -692,6 +758,96 @@ function syncUpdatedMediaAndCopy() {
   updateSvcShort.run('Gearbox service, mechatronics & drivetrain.', 'transmission-drivetrain');
   updateSvcShort.run('Wiring repair, sensors & battery drain fixes.', 'electrical-troubleshooting');
   updateSvcShort.run('Dedicated Mercedes, BMW, Audi & Porsche care.', 'european-vehicle-care');
+
+  // Update appointment-based hours & announcements inside stored public_settings JSON
+  const settingsRow = db
+    .prepare('SELECT value FROM site_settings WHERE key = ?')
+    .get('public_settings') as { value: string } | undefined;
+  if (settingsRow) {
+    try {
+      const parsed = JSON.parse(settingsRow.value);
+      parsed.hours = 'Appointment Based · Mon – Sat';
+      parsed.announcementItems = DEFAULT_SETTINGS.announcementItems;
+      db.prepare('UPDATE site_settings SET value = ? WHERE key = ?').run(
+        JSON.stringify(parsed),
+        'public_settings'
+      );
+    } catch {
+      // ignore malformed JSON
+    }
+  }
+
+  // Ensure the 2 newly added services exist in already-seeded SQLite databases
+  const insertExtraService = db.prepare(`
+    INSERT OR IGNORE INTO services (
+      slug, title, category, short_description, overview, image_url,
+      features_json, benefits_json, process_json, faqs_json, price_note, sort_order, published
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  insertExtraService.run(
+    'ecm-pcm-programming',
+    'ECM / PCM Programming',
+    'Programming',
+    'OEM ECM & PCM coding, cloning & calibration with newly acquired bench equipment.',
+    'We recently invested in dedicated, genuine ECM and PCM programming hardware to handle factory software updates, module cloning, VIN matching, and calibration for modern Mercedes-Benz, BMW, Audi, and European control units.',
+    '/src/assets/images/service_ecm_programming_1796324882671.jpg',
+    JSON.stringify([
+      'Dedicated OEM ECM / PCM bench & OBD programming',
+      'Control module cloning, EEPROM backup & VIN coding',
+      'Factory firmware updates & adaptation resets',
+      'Immobilizer & replacement ECU synchronization',
+    ]),
+    JSON.stringify([
+      'Backed by new dedicated programming hardware',
+      'Safe full backup before any flash operation',
+      'Avoids dealership wait times in Karachi',
+    ]),
+    JSON.stringify([
+      { title: 'Module Read & Backup', description: 'Capture full original EEPROM and flash data safely.' },
+      { title: 'OEM Programming', description: 'Flash calibration, clone data, or sync replacement ECU/PCM.' },
+      { title: 'Vehicle Verification', description: 'Clear faults and confirm clean start and drivability.' },
+    ]),
+    JSON.stringify([
+      {
+        question: 'Do you have dedicated equipment for ECM / PCM programming?',
+        answer: 'Yes. We have recently invested in proper factory-grade ECM and PCM programming hardware for safe module coding, cloning, and calibration.',
+      },
+    ]),
+    'Quoted per vehicle & module',
+    7
+  );
+  insertExtraService.run(
+    'modifications-body-work',
+    'Modifications & Body Work',
+    'Body & Styling',
+    'Custom styling, aero kits, panel alignment, denting & factory-finish bodywork.',
+    'From clean OEM+ aesthetic upgrades and carbon aero fitment to precision denting, paintwork, and body panel alignment, our bodywork team maintains factory gaps and finish quality.',
+    '/src/assets/images/service_modifications_bodywork_1796324882502.jpg',
+    JSON.stringify([
+      'OEM+ body kits, bumpers & aero component fitment',
+      'Precision denting, panel alignment & restoration',
+      'Color-matched paintwork & clear-coat finishing',
+      'Exhaust tips, grilles & exterior trim upgrades',
+    ]),
+    JSON.stringify([
+      'Clean factory-tight panel gaps & mounting',
+      'Curated upgrades tailored to European styling',
+      'Single workshop for mechanical + body work',
+    ]),
+    JSON.stringify([
+      { title: 'Design & Fitment Plan', description: 'Review desired upgrades or body repair scope.' },
+      { title: 'Prep & Alignment', description: 'Test-fit components and prep panels cleanly.' },
+      { title: 'Finish & Inspection', description: 'Complete paint/fitment and inspect under bay lights.' },
+    ]),
+    JSON.stringify([
+      {
+        question: 'Can you handle both exterior modifications and accident bodywork?',
+        answer: 'Yes, we perform both tasteful European styling upgrades as well as precision denting, painting, and panel restoration.',
+      },
+    ]),
+    'Custom project estimate',
+    8
+  );
 
   // Replace placeholder label if already seeded in local db
   db.prepare(

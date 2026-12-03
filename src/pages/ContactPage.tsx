@@ -72,7 +72,7 @@ export function ContactPage() {
                   <Clock className="w-5 h-5 text-[#e3262e] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-                      Business Hours
+                      Appointment Schedule
                     </p>
                     <p className="text-sm text-white mt-1">{settings.hours}</p>
                   </div>

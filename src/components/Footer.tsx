@@ -83,8 +83,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/projects" className="hover:text-[#ff4148] transition-colors">
-                  Projects
+                <Link to="/gallery" className="hover:text-[#ff4148] transition-colors">
+                  Gallery
                 </Link>
               </li>
               <li>
@@ -121,7 +121,7 @@ export function Footer() {
               Specialties
             </h3>
             <ul className="space-y-2.5 text-sm text-neutral-400">
-              {services.slice(0, 6).map((svc) => (
+              {services.slice(0, 8).map((svc) => (
                 <li key={svc.id}>
                   <Link
                     to={`/services/${svc.slug}`}

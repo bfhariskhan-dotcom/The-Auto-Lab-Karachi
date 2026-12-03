@@ -110,6 +110,14 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/gallery"
+          element={
+            <PublicLayout>
+              <ProjectsPage />
+            </PublicLayout>
+          }
+        />
+        <Route
           path="/projects"
           element={
             <PublicLayout>

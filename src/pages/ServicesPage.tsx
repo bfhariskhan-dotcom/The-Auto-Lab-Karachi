@@ -8,7 +8,7 @@ import { MotionReveal } from '../components/MotionReveal';
 export function ServicesPage() {
   const { data } = useSite();
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [visibleCount, setVisibleCount] = useState(6);
+  const [visibleCount, setVisibleCount] = useState(8);
 
   const services = data?.services || [];
 
@@ -35,7 +35,7 @@ export function ServicesPage() {
             Diagnostic & Mechanical <span className="text-[#e3262e]">Services</span>
           </h1>
           <p className="text-sm sm:text-base text-neutral-400 max-w-2xl">
-            Dedicated inspection, electrical troubleshooting, engine repair, and mechanical maintenance for Mercedes-Benz, BMW, Audi, Porsche, and Volkswagen.
+            Dedicated inspection, ECM/PCM programming, electrical troubleshooting, modifications, and complete mechanical care in Karachi.
           </p>
         </div>
       </section>
@@ -50,7 +50,7 @@ export function ServicesPage() {
                 type="button"
                 onClick={() => {
                   setSelectedCategory(cat);
-                  setVisibleCount(6);
+                  setVisibleCount(8);
                 }}
                 className={`px-4 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                   selectedCategory === cat

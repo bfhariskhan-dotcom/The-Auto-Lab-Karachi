@@ -47,10 +47,10 @@ export function BookPage() {
 
             <div className="bg-[#121212] border border-white/10 rounded-lg p-6 space-y-2">
               <h3 className="font-display text-xl font-bold uppercase">
-                Live Slot Availability
+                Appointment-Based Bays
               </h3>
               <p className="text-sm text-neutral-400 leading-relaxed">
-                Time slots update automatically based on confirmed bays so two vehicles are never double-booked into the same slot.
+                We operate strictly by appointment so each vehicle receives dedicated diagnostic, programming, or mechanical bay time without crowding.
               </p>
             </div>
           </div>
