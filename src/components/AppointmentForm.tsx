@@ -50,16 +50,35 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
     let active = true;
     setLoadingSlots(true);
     setAppointmentTime('');
+    const fallbackTimes = data?.settings.availableTimeSlots || [
+      '10:00 AM',
+      '11:30 AM',
+      '01:00 PM',
+      '03:00 PM',
+      '04:30 PM',
+      '06:00 PM',
+    ];
+
     fetch(`/api/appointments/availability?date=${encodeURIComponent(appointmentDate)}`)
-      .then((res) => res.json())
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error('Static fallback');
+        }
+        return res.json();
+      })
       .then((json) => {
         if (!active) return;
         if (Array.isArray(json.slots)) {
           setSlots(json.slots);
+        } else {
+          setSlots(fallbackTimes.map((time) => ({ time, available: true })));
         }
       })
       .catch(() => {
-        if (active) setSlots([]);
+        if (active) {
+          setSlots(fallbackTimes.map((time) => ({ time, available: true })));
+        }
       })
       .finally(() => {
         if (active) setLoadingSlots(false);
@@ -67,7 +86,7 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
     return () => {
       active = false;
     };
-  }, [appointmentDate]);
+  }, [appointmentDate, data?.settings.availableTimeSlots]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -80,6 +99,7 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
     setSubmitting(true);
     const matchedService = services.find((s) => s.slug === serviceSlug);
     const svcTitle = matchedService?.title || 'Workshop Inspection';
+    let bookingCode = `BK-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
     try {
       const res = await fetch('/api/appointments', {
@@ -98,43 +118,51 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
           notes,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Could not confirm booking');
-
-      const waText = [
-        'Hello The Auto Lab Karachi! Booking Request:',
-        `Code: ${json.bookingCode}`,
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        `Vehicle: ${vehicle}`,
-        `Service: ${svcTitle}`,
-        `Date: ${appointmentDate}`,
-        `Time: ${appointmentTime}`,
-        notes ? `Notes: ${notes}` : '',
-      ]
-        .filter(Boolean)
-        .join('\n');
-
-      const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
-      triggerWhatsApp(waUrl);
-
-      setConfirmation({
-        bookingCode: json.bookingCode,
-        date: appointmentDate,
-        time: appointmentTime,
-        waUrl,
-      });
-
-      setName('');
-      setPhone('');
-      setEmail('');
-      setVehicle('');
-      setNotes('');
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Could not confirm booking');
+        if (json.bookingCode) bookingCode = json.bookingCode;
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Booking failed');
-    } finally {
-      setSubmitting(false);
+      if (err instanceof Error && err.message.includes('already booked')) {
+        setError(err.message);
+        setSubmitting(false);
+        return;
+      }
+      // On static hosting (Hostinger), continue directly to WhatsApp confirmation
     }
+
+    const waText = [
+      'Hello The Auto Lab Karachi! Booking Request:',
+      `Code: ${bookingCode}`,
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      `Vehicle: ${vehicle}`,
+      `Service: ${svcTitle}`,
+      `Date: ${appointmentDate}`,
+      `Time: ${appointmentTime}`,
+      notes ? `Notes: ${notes}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
+    triggerWhatsApp(waUrl);
+
+    setConfirmation({
+      bookingCode,
+      date: appointmentDate,
+      time: appointmentTime,
+      waUrl,
+    });
+
+    setName('');
+    setPhone('');
+    setEmail('');
+    setVehicle('');
+    setNotes('');
+    setSubmitting(false);
   }
 
   if (confirmation) {

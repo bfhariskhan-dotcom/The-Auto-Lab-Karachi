@@ -43,6 +43,7 @@ export function HeroSlider() {
     setSubmitting(true);
     const matched = services.find((s) => s.slug === serviceSlug);
     const svcName = matched?.title || 'Workshop Inspection';
+    let refCode = `AL-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
     try {
       const res = await fetch('/api/inquiries', {
@@ -59,23 +60,21 @@ export function HeroSlider() {
           message: `Quick Booking Request for ${vehicle || 'European Vehicle'} on ${bookingDate}`,
         }),
       });
-      const json = await res.json();
-      const refCode = json.referenceCode || 'BOOKING';
-      setSentRef(refCode);
-
-      const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-        `Hello The Auto Lab Karachi!\nRef: ${refCode}\nName: ${name}\nPhone: ${phone}\nVehicle: ${vehicle}\nService: ${svcName}\nPreferred Date: ${bookingDate}`
-      )}`;
-      triggerWhatsApp(waUrl);
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const json = await res.json();
+        if (json.referenceCode) refCode = json.referenceCode;
+      }
     } catch {
-      const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-        `Hello The Auto Lab Karachi!\nName: ${name}\nPhone: ${phone}\nVehicle: ${vehicle}\nService: ${svcName}\nPreferred Date: ${bookingDate}`
-      )}`;
-      triggerWhatsApp(waUrl);
-      setSentRef('WHATSAPP');
-    } finally {
-      setSubmitting(false);
+      // Static Hostinger fallback continues directly to WhatsApp
     }
+
+    setSentRef(refCode);
+    const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+      `Hello The Auto Lab Karachi!\nRef: ${refCode}\nName: ${name}\nPhone: ${phone}\nVehicle: ${vehicle}\nService: ${svcName}\nPreferred Date: ${bookingDate}`
+    )}`;
+    triggerWhatsApp(waUrl);
+    setSubmitting(false);
   }
 
   return (

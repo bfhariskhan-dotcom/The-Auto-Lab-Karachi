@@ -72,6 +72,7 @@ export function QuoteForm({
 
     const matchedService = services.find((s) => s.slug === serviceSlug);
     const svcTitle = matchedService?.title || serviceSlug || 'General Enquiry';
+    let referenceCode = `AL-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
     try {
       const res = await fetch('/api/inquiries', {
@@ -92,45 +93,53 @@ export function QuoteForm({
           attachmentDataUrl,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Could not submit inquiry');
-
-      const waText = [
-        'Hello The Auto Lab Karachi!',
-        `Ref: ${json.referenceCode}`,
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        vehicle ? `Vehicle: ${vehicle}` : '',
-        `Service: ${svcTitle}`,
-        preferredDate ? `Date: ${preferredDate}` : '',
-        location ? `Location: ${location}` : '',
-        `Details: ${message}`,
-      ]
-        .filter(Boolean)
-        .join('\n');
-
-      const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
-      triggerWhatsApp(waUrl);
-
-      setConfirmation({
-        referenceCode: json.referenceCode,
-        waUrl,
-      });
-
-      setName('');
-      setPhone('');
-      setEmail('');
-      setVehicle('');
-      setPreferredDate('');
-      setLocation('');
-      setMessage('');
-      setAttachmentName('');
-      setAttachmentDataUrl('');
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Could not submit inquiry');
+        if (json.referenceCode) referenceCode = json.referenceCode;
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Submission failed');
-    } finally {
-      setSubmitting(false);
+      if (err instanceof Error && err.message.startsWith('Please')) {
+        setError(err.message);
+        setSubmitting(false);
+        return;
+      }
+      // On static hosting (Hostinger), continue directly to WhatsApp dispatch
     }
+
+    const waText = [
+      'Hello The Auto Lab Karachi!',
+      `Ref: ${referenceCode}`,
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      vehicle ? `Vehicle: ${vehicle}` : '',
+      `Service: ${svcTitle}`,
+      preferredDate ? `Date: ${preferredDate}` : '',
+      location ? `Location: ${location}` : '',
+      `Details: ${message}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
+    triggerWhatsApp(waUrl);
+
+    setConfirmation({
+      referenceCode,
+      waUrl,
+    });
+
+    setName('');
+    setPhone('');
+    setEmail('');
+    setVehicle('');
+    setPreferredDate('');
+    setLocation('');
+    setMessage('');
+    setAttachmentName('');
+    setAttachmentDataUrl('');
+    setSubmitting(false);
   }
 
   if (confirmation) {
