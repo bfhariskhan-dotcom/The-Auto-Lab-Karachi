@@ -1,0 +1,6 @@
+{
+  "name": "The Auto Lab Karachi",
+  "description": "The Auto Lab Karachi — specialist diagnostics, mechanical repairs and expert care for Mercedes-Benz, BMW, Audi and other European vehicles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
