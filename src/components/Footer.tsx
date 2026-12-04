@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Clock, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { SocialIconsRow } from './SocialIcons';
+import { WORKSHOP_GOOGLE_MAPS_LINK } from '../data/galleryMedia';
 
 export function Footer() {
   const { data } = useSite();
@@ -142,7 +143,14 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-neutral-400">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#e3262e] shrink-0 mt-0.5" />
-                <span>{settings.address}</span>
+                <a
+                  href={WORKSHOP_GOOGLE_MAPS_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#ff4148] transition-colors"
+                >
+                  {settings.address}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#e3262e] shrink-0" />

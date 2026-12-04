@@ -15,7 +15,7 @@ export function ProjectsPage() {
               Workshop <span className="text-[#e3262e]">Gallery</span>
             </h1>
             <p className="text-sm sm:text-base text-neutral-400 max-w-xl">
-              Photos and short workshop reels from our diagnostic bays in Bagh-e-Malir, Karachi.
+              Real workshop photos and short clips from our bays in Bagh-e-Malir, Karachi.
             </p>
           </div>
           <Link
@@ -30,7 +30,7 @@ export function ProjectsPage() {
 
       <section className="py-12 sm:py-16">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-          <GalleryGrid showFilter />
+          <GalleryGrid showFilter manageable />
         </div>
       </section>
     </div>

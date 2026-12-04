@@ -7,17 +7,26 @@ interface SlotItem {
   available: boolean;
 }
 
+function getInitialNonFridayDate(): string {
+  const d = new Date();
+  if (d.getDay() === 5) {
+    d.setDate(d.getDate() + 1);
+  }
+  return d.toISOString().split('T')[0];
+}
+
 export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlug?: string }) {
   const { data } = useSite();
   const services = data?.services || [];
   const whatsappNumber = (data?.settings.whatsapp || '923128731401').replace(/\D/g, '');
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getInitialNonFridayDate();
 
   const [serviceSlug, setServiceSlug] = useState(defaultServiceSlug);
   const [appointmentDate, setAppointmentDate] = useState(todayStr);
   const [appointmentTime, setAppointmentTime] = useState('');
   const [slots, setSlots] = useState<SlotItem[]>([]);
+  const [isFridayClosed, setIsFridayClosed] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
   const [name, setName] = useState('');
@@ -50,13 +59,23 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
     let active = true;
     setLoadingSlots(true);
     setAppointmentTime('');
+
+    const pickedDay = new Date(`${appointmentDate}T12:00:00`).getDay();
+    if (pickedDay === 5) {
+      setIsFridayClosed(true);
+      setSlots([]);
+      setLoadingSlots(false);
+      return;
+    }
+    setIsFridayClosed(false);
+
     const fallbackTimes = data?.settings.availableTimeSlots || [
-      '10:00 AM',
-      '11:30 AM',
-      '01:00 PM',
-      '03:00 PM',
-      '04:30 PM',
-      '06:00 PM',
+      '02:00 PM',
+      '03:30 PM',
+      '05:00 PM',
+      '06:30 PM',
+      '08:00 PM',
+      '09:30 PM',
     ];
 
     fetch(`/api/appointments/availability?date=${encodeURIComponent(appointmentDate)}`)
@@ -69,7 +88,10 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
       })
       .then((json) => {
         if (!active) return;
-        if (Array.isArray(json.slots)) {
+        if (json.closed) {
+          setIsFridayClosed(true);
+          setSlots([]);
+        } else if (Array.isArray(json.slots)) {
           setSlots(json.slots);
         } else {
           setSlots(fallbackTimes.map((time) => ({ time, available: true })));
@@ -91,6 +113,10 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (isFridayClosed) {
+      setError('Workshop is closed on Fridays. Please choose Saturday through Thursday.');
+      return;
+    }
     if (!appointmentTime) {
       setError('Please select an available time slot.');
       return;
@@ -260,32 +286,38 @@ export function AppointmentForm({ defaultServiceSlug = '' }: { defaultServiceSlu
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-neutral-300 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#ff4148]" />
-            <span>Select Bay Time Slot *</span>
+            <span>Select Bay Time Slot (Sat – Thu, From 2:00 PM) *</span>
           </span>
           {loadingSlots && <span className="text-xs text-neutral-400">Checking availability...</span>}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {slots.map((slot) => {
-            const selected = appointmentTime === slot.time;
-            return (
-              <button
-                key={slot.time}
-                type="button"
-                disabled={!slot.available}
-                onClick={() => setAppointmentTime(slot.time)}
-                className={`py-2.5 px-3 rounded-md text-xs font-medium font-mono-data transition-colors border ${
-                  !slot.available
-                    ? 'bg-[#0b0b0b] border-white/5 text-neutral-600 line-through cursor-not-allowed'
-                    : selected
-                      ? 'bg-[#e3262e] border-[#e3262e] text-white'
-                      : 'bg-[#090909] border-white/15 text-neutral-200 hover:border-[#e3262e]/70 cursor-pointer'
-                }`}
-              >
-                {slot.time}
-              </button>
-            );
-          })}
-        </div>
+        {isFridayClosed ? (
+          <div className="p-4 rounded-md bg-[#e3262e]/10 border border-[#e3262e]/40 text-xs sm:text-sm text-red-200">
+            Our workshop is closed on Fridays (Open Saturday – Thursday from 2:00 PM). Please pick another date.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {slots.map((slot) => {
+              const selected = appointmentTime === slot.time;
+              return (
+                <button
+                  key={slot.time}
+                  type="button"
+                  disabled={!slot.available}
+                  onClick={() => setAppointmentTime(slot.time)}
+                  className={`py-2.5 px-3 rounded-md text-xs font-medium font-mono-data transition-colors border ${
+                    !slot.available
+                      ? 'bg-[#0b0b0b] border-white/5 text-neutral-600 line-through cursor-not-allowed'
+                      : selected
+                        ? 'bg-[#e3262e] border-[#e3262e] text-white'
+                        : 'bg-[#090909] border-white/15 text-neutral-200 hover:border-[#e3262e]/70 cursor-pointer'
+                  }`}
+                >
+                  {slot.time}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

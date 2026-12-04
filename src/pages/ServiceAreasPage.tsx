@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MapPin, ArrowUpRight } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
+import { WORKSHOP_GOOGLE_MAPS_LINK } from '../data/galleryMedia';
 
 export function ServiceAreasPage() {
   const { data } = useSite();
@@ -36,7 +37,7 @@ export function ServiceAreasPage() {
                 </div>
                 <h2 className="font-display text-2xl font-bold uppercase text-white">{area}</h2>
                 <p className="text-sm text-neutral-400">
-                  Full computerized diagnostics, engine servicing, electrical fault tracing, and mechanical repair for Mercedes-Benz, BMW, Audi, and VW owners.
+                  Full computerized diagnostics, ECM/PCM programming, electrical fault tracing, and mechanical repair for European owners.
                 </p>
               </div>
             ))}
@@ -48,7 +49,7 @@ export function ServiceAreasPage() {
                 Book a Bay From Anywhere in Karachi
               </h2>
               <p className="text-sm text-neutral-400">
-                Reserve a time slot online or request a quote before driving in.
+                Open Saturday – Thursday from 2:00 PM (Friday Off). Reserve online before driving in.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
@@ -59,12 +60,15 @@ export function ServiceAreasPage() {
                 <span>Book Appointment</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
-              <Link
-                to="/quote"
+              <a
+                href={WORKSHOP_GOOGLE_MAPS_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border border-white/20 hover:border-white text-white text-xs font-semibold uppercase tracking-wider px-5 py-3 rounded-md transition-colors"
               >
-                <span>Request Quote</span>
-              </Link>
+                <span>Open in Maps</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
             </div>
           </div>
         </div>

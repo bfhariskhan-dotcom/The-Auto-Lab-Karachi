@@ -9,7 +9,7 @@ export const DEFAULT_BOOTSTRAP_DATA: PublicBootstrapData = {
     whatsapp: '923128731401',
     email: 'info@theautolabkarachi.pk',
     address: 'LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
-    hours: 'Appointment Based · Mon – Sat',
+    hours: 'Appointment Based · Sat – Thu (Friday Off)',
     facebookUrl: 'https://www.facebook.com/share/1HfDuipSjb/?mibextid=wwXIfr',
     instagramUrl: 'https://www.instagram.com/theautolabkarachi?knvt=MXFyNm9ybTBlbXVibA%3D%3D&utm_source=qr',
     tiktokUrl:
@@ -19,7 +19,7 @@ export const DEFAULT_BOOTSTRAP_DATA: PublicBootstrapData = {
     announcementItems: [
       'Mercedes-Benz · BMW · Audi · Porsche · Volkswagen Specialists in Karachi',
       'New Workshop Equipment: Dedicated OEM ECM / PCM Programming & Coding',
-      'Appointment-Based Workshop Visits — Book Online or WhatsApp +92 312 8731401',
+      'Appointment-Based Workshop · Sat – Thu (Friday Off) · Bay Slots from 2:00 PM',
       'Workshop Address: LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
     ],
     serviceAreas: [
@@ -48,7 +48,7 @@ export const DEFAULT_BOOTSTRAP_DATA: PublicBootstrapData = {
       'All diagnostic assessments and mechanical estimates are reviewed with the vehicle owner prior to work commencing. Appointment times reserve dedicated bay and technician availability at our Bagh-e-Malir workshop.',
     maintenanceMode: false,
     bookingEnabled: true,
-    availableTimeSlots: ['10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM', '04:30 PM', '06:00 PM'],
+    availableTimeSlots: ['02:00 PM', '03:30 PM', '05:00 PM', '06:30 PM', '08:00 PM', '09:30 PM'],
   },
   heroSlides: [
     {

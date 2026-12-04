@@ -6,13 +6,15 @@ export interface GalleryMediaItem {
   alt?: string;
 }
 
-export const CEO_VISION_IMAGE = '/src/assets/images/ceo_vision_clean_1796324900254.jpg';
+export const CEO_VISION_IMAGE =
+  'https://i.postimg.cc/RCYV3yBH/Whats-App-Image-2026-12-04-at-4-54-18-AM.jpg';
 
-/**
- * Easy-to-update Gallery list.
- * You can also upload photos/short .mp4 videos directly into /gallery/ on Hostinger
- * and list them inside /gallery/media.json without rebuilding the site.
- */
+export const WORKSHOP_GOOGLE_MAPS_LINK =
+  'https://maps.app.goo.gl/veuetrGe5peBe3Nk8?g_st=ic';
+
+export const WORKSHOP_GOOGLE_MAPS_EMBED =
+  'https://maps.google.com/maps?q=The+Auto+Lab,+shop+%23+2,+near+Umm+e+Hassan+masjid,+Bagh-e-Malir+Block+A,+Karachi&ftid=0x3eb3396a2711fbb3:0xcbd6a9c184165cae&t=&z=16&ie=UTF8&iwloc=&output=embed';
+
 export const GALLERY_ITEMS: GalleryMediaItem[] = [
   {
     id: 'gal-1',

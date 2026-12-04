@@ -133,6 +133,16 @@ export function initDatabase() {
       email TEXT UNIQUE NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS gallery_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT NOT NULL DEFAULT 'image',
+      src TEXT NOT NULL,
+      poster TEXT NOT NULL DEFAULT '',
+      alt TEXT NOT NULL DEFAULT 'The Auto Lab Workshop Gallery',
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   seedDefaults();
@@ -147,7 +157,7 @@ const DEFAULT_SETTINGS = {
   whatsapp: '923128731401',
   email: 'info@theautolabkarachi.pk',
   address: 'LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
-  hours: 'Appointment Based · Mon – Sat',
+  hours: 'Appointment Based · Sat – Thu (Friday Off)',
   facebookUrl: 'https://www.facebook.com/share/1HfDuipSjb/?mibextid=wwXIfr',
   instagramUrl: 'https://www.instagram.com/theautolabkarachi?knvt=MXFyNm9ybTBlbXVibA%3D%3D&utm_source=qr',
   tiktokUrl:
@@ -157,7 +167,7 @@ const DEFAULT_SETTINGS = {
   announcementItems: [
     'Mercedes-Benz · BMW · Audi · Porsche · Volkswagen Specialists in Karachi',
     'New Workshop Equipment: Dedicated OEM ECM / PCM Programming & Coding',
-    'Appointment-Based Workshop Visits — Book Online or WhatsApp +92 312 8731401',
+    'Appointment-Based Workshop · Sat – Thu (Friday Off) · Bay Slots from 2:00 PM',
     'Workshop Address: LS-20 Block A, Bagh-e-Malir, Main Jamia Millia Road, Karachi',
   ],
   serviceAreas: [
@@ -187,12 +197,12 @@ const DEFAULT_SETTINGS = {
   maintenanceMode: false,
   bookingEnabled: true,
   availableTimeSlots: [
-    '10:00 AM',
-    '11:30 AM',
-    '01:00 PM',
-    '03:00 PM',
-    '04:30 PM',
-    '06:00 PM',
+    '02:00 PM',
+    '03:30 PM',
+    '05:00 PM',
+    '06:30 PM',
+    '08:00 PM',
+    '09:30 PM',
   ],
 };
 
@@ -699,6 +709,43 @@ function seedDefaults() {
       5
     );
   }
+  const galleryCount = (
+    db.prepare('SELECT COUNT(*) as count FROM gallery_items').get() as { count: number }
+  ).count;
+  if (galleryCount === 0) {
+    const insertGallery = db.prepare(`
+      INSERT INTO gallery_items (type, src, poster, alt, sort_order)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    insertGallery.run(
+      'image',
+      'https://i.postimg.cc/JnGG4vnP/Whats-App-Image-2026-12-03-at-4-35-40-PM.jpg',
+      '',
+      'The Auto Lab Karachi workshop inspection',
+      1
+    );
+    insertGallery.run(
+      'image',
+      'https://i.postimg.cc/ZRCCK2Rj/Whats-App-Image-2026-12-03-at-4-35-44-PM.jpg',
+      '',
+      'European engine bay servicing at The Auto Lab',
+      2
+    );
+    insertGallery.run(
+      'image',
+      'https://i.postimg.cc/B6XXQk6p/Whats-App-Image-2026-12-03-at-4-35-50-PM.jpg',
+      '',
+      'Suspension and chassis bay work',
+      3
+    );
+    insertGallery.run(
+      'image',
+      'https://i.postimg.cc/vBccHkB0/Whats-App-Image-2026-12-03-at-4-37-53-PM.jpg',
+      '',
+      'The Auto Lab workshop floor',
+      4
+    );
+  }
 }
 
 function syncUpdatedMediaAndCopy() {
@@ -759,15 +806,16 @@ function syncUpdatedMediaAndCopy() {
   updateSvcShort.run('Wiring repair, sensors & battery drain fixes.', 'electrical-troubleshooting');
   updateSvcShort.run('Dedicated Mercedes, BMW, Audi & Porsche care.', 'european-vehicle-care');
 
-  // Update appointment-based hours & announcements inside stored public_settings JSON
+  // Update appointment-based hours, Sat-Thu schedule & 2:00 PM+ bay slots inside stored public_settings JSON
   const settingsRow = db
     .prepare('SELECT value FROM site_settings WHERE key = ?')
     .get('public_settings') as { value: string } | undefined;
   if (settingsRow) {
     try {
       const parsed = JSON.parse(settingsRow.value);
-      parsed.hours = 'Appointment Based · Mon – Sat';
+      parsed.hours = 'Appointment Based · Sat – Thu (Friday Off)';
       parsed.announcementItems = DEFAULT_SETTINGS.announcementItems;
+      parsed.availableTimeSlots = DEFAULT_SETTINGS.availableTimeSlots;
       db.prepare('UPDATE site_settings SET value = ? WHERE key = ?').run(
         JSON.stringify(parsed),
         'public_settings'

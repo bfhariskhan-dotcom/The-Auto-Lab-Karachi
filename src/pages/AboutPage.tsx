@@ -28,17 +28,17 @@ export function AboutPage() {
 
       <section className="py-16 sm:py-24">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <MotionReveal direction="right" className="lg:col-span-6">
-            <div className="rounded-xl overflow-hidden border border-white/15 bg-[#121212] aspect-[4/3] shadow-2xl">
+          <MotionReveal direction="right" className="lg:col-span-5">
+            <div className="rounded-xl overflow-hidden border border-white/15 bg-[#121212] aspect-[3/4] max-w-[440px] mx-auto w-full shadow-2xl">
               <BrandImage
                 src={CEO_VISION_IMAGE}
-                alt="CEO Vision — The Auto Lab Karachi"
-                className="w-full h-full object-cover"
+                alt="CEO — The Auto Lab Karachi"
+                className="w-full h-full object-cover object-top"
               />
             </div>
           </MotionReveal>
 
-          <MotionReveal direction="left" className="lg:col-span-6 space-y-6 flex flex-col justify-center">
+          <MotionReveal direction="left" className="lg:col-span-7 space-y-6 flex flex-col justify-center">
             <div className="bg-[#121212] border border-white/10 rounded-lg p-6 space-y-2.5">
               <div className="flex items-center gap-2 text-[#ff4148] text-xs font-semibold uppercase tracking-wider">
                 <ShieldCheck className="w-4 h-4" />

@@ -20,36 +20,16 @@ import { BrandsShowcase } from '../components/BrandsShowcase';
 import { GalleryGrid } from '../components/GalleryGrid';
 import { MotionReveal } from '../components/MotionReveal';
 import { BrandImage } from '../components/BrandImage';
-import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import { QuoteForm } from '../components/QuoteForm';
 import { SocialIconsRow } from '../components/SocialIcons';
-import { CEO_VISION_IMAGE } from '../data/galleryMedia';
-
-const CLIENT_WORKSHOP_PHOTOS = [
-  {
-    src: 'https://i.postimg.cc/vBccHkB0/Whats-App-Image-2026-12-03-at-4-37-53-PM.jpg',
-    alt: 'The Auto Lab Karachi workshop bay',
-  },
-  {
-    src: 'https://i.postimg.cc/JnGG4vnP/Whats-App-Image-2026-12-03-at-4-35-40-PM.jpg',
-    alt: 'Under-hood European vehicle inspection at The Auto Lab',
-  },
-  {
-    src: 'https://i.postimg.cc/ZRCCK2Rj/Whats-App-Image-2026-12-03-at-4-35-44-PM.jpg',
-    alt: 'Engine bay servicing inside The Auto Lab Karachi',
-  },
-  {
-    src: 'https://i.postimg.cc/B6XXQk6p/Whats-App-Image-2026-12-03-at-4-35-50-PM.jpg',
-    alt: 'Precision chassis and mechanical check at The Auto Lab',
-  },
-];
+import { CEO_VISION_IMAGE, WORKSHOP_GOOGLE_MAPS_LINK } from '../data/galleryMedia';
 
 export function HomePage() {
   const { data } = useSite();
   const [openFaqId, setOpenFaqId] = useState<number | null>(null);
 
   if (!data) return null;
-  const { settings, services, projects, testimonials, faqs } = data;
+  const { settings, services, testimonials, faqs } = data;
 
   const whyItems = [
     {
@@ -78,7 +58,7 @@ export function HomePage() {
     {
       num: '01.',
       title: 'Book Appointment',
-      desc: 'Reserve your bay slot via WhatsApp or form.',
+      desc: 'Reserve your bay slot from 2:00 PM (Sat–Thu).',
     },
     {
       num: '02.',
@@ -96,8 +76,6 @@ export function HomePage() {
       desc: 'Clean mechanical work & road test.',
     },
   ];
-
-  const featuredProject = projects[0];
 
   return (
     <div className="bg-[#090909] text-white">
@@ -174,36 +152,11 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. About Us Split Section — Featuring Client's Original Workshop Mosaic */}
+      {/* 4. About Us Section (Clean Editorial — No Real Workshop Photos Outside Gallery) */}
       <section className="py-14 sm:py-20 bg-[#090909]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <MotionReveal direction="right" className="lg:col-span-6">
-              <div className="relative">
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  {CLIENT_WORKSHOP_PHOTOS.map((photo, idx) => (
-                    <div
-                      key={idx}
-                      className={`rounded-lg overflow-hidden border border-white/10 bg-[#121212] ${
-                        idx === 0 || idx === 3 ? 'aspect-[4/3]' : 'aspect-[4/3] sm:translate-y-3'
-                      }`}
-                    >
-                      <BrandImage
-                        src={photo.src}
-                        alt={photo.alt}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="hidden sm:block absolute -bottom-4 -right-4 w-2/3 h-2/3 rounded-lg border border-[#e3262e]/40 -z-10"
-                />
-              </div>
-            </MotionReveal>
-
-            <MotionReveal direction="left" className="lg:col-span-6 flex flex-col justify-center space-y-5">
+            <MotionReveal direction="right" className="lg:col-span-6 space-y-5">
               <div className="space-y-2.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ff4148]">
                   About The Auto Lab
@@ -212,20 +165,8 @@ export function HomePage() {
                   Dedicated <span className="text-[#e3262e]">European</span> Care.
                 </h2>
                 <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                  Karachi’s specialist workshop in Bagh-e-Malir for accurate diagnostics and clean mechanical work.
+                  {settings.aboutStory}
                 </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {settings.aboutValues.map((val, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-200 bg-[#121212] border border-white/10 rounded-md px-3.5 py-2.5"
-                  >
-                    <Check className="w-4 h-4 text-[#e3262e] shrink-0" />
-                    <span>{val}</span>
-                  </div>
-                ))}
               </div>
 
               <div className="pt-1 flex flex-wrap gap-3">
@@ -244,6 +185,22 @@ export function HomePage() {
                 </Link>
               </div>
             </MotionReveal>
+
+            <MotionReveal direction="left" className="lg:col-span-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {settings.aboutValues.map((val, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-col justify-between gap-3 bg-[#121212] border border-white/10 hover:border-[#e3262e]/40 rounded-lg p-5 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-md bg-[#e3262e]/15 border border-[#e3262e]/30 flex items-center justify-center text-[#ff4148]">
+                      <Check className="w-4 h-4" />
+                    </div>
+                    <p className="text-sm font-medium text-neutral-100 leading-snug">{val}</p>
+                  </div>
+                ))}
+              </div>
+            </MotionReveal>
           </div>
         </div>
       </section>
@@ -252,7 +209,7 @@ export function HomePage() {
       <section className="py-14 sm:py-20 bg-[#0d0d0d] border-y border-white/10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <MotionReveal direction="right" className="lg:col-span-6 space-y-5 order-2 lg:order-1">
+            <MotionReveal direction="right" className="lg:col-span-7 space-y-5 order-2 lg:order-1">
               <div className="space-y-2.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ff4148]">
                   Leadership & Commitment
@@ -285,14 +242,14 @@ export function HomePage() {
               </div>
             </MotionReveal>
 
-            <MotionReveal direction="left" className="lg:col-span-6 order-1 lg:order-2">
-              <div className="relative rounded-xl overflow-hidden border border-white/15 bg-[#121212] aspect-[4/3] shadow-2xl">
+            <MotionReveal direction="left" className="lg:col-span-5 order-1 lg:order-2">
+              <div className="relative rounded-xl overflow-hidden border border-white/15 bg-[#121212] aspect-[3/4] max-w-[440px] mx-auto w-full shadow-2xl">
                 <BrandImage
                   src={CEO_VISION_IMAGE}
-                  alt="CEO Vision — The Auto Lab Karachi"
-                  className="w-full h-full object-cover"
+                  alt="CEO — The Auto Lab Karachi"
+                  className="w-full h-full object-cover object-top"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#090909]/60 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#090909]/35 via-transparent to-transparent" />
               </div>
             </MotionReveal>
           </div>
@@ -373,7 +330,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 7. Workshop Gallery (Captionless Photo & Short Video Grid) */}
+      {/* 7. Workshop Gallery (Captionless Photo & Short Video Grid — Only Place Real Workshop Photos Appear) */}
       <section className="py-14 sm:py-20 bg-[#0d0d0d] border-y border-white/10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-10">
           <MotionReveal>
@@ -390,43 +347,13 @@ export function HomePage() {
                 to="/gallery"
                 className="inline-flex items-center gap-2 border border-white/20 hover:border-[#e3262e] text-white text-xs font-semibold uppercase tracking-wider px-4 py-2.5 rounded-md transition-colors self-start md:self-auto"
               >
-                <span>View Gallery</span>
+                <span>View & Manage Gallery</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
           </MotionReveal>
 
           <GalleryGrid limit={4} />
-
-          {featuredProject && featuredProject.beforeImageUrl && featuredProject.afterImageUrl && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-6 border-t border-white/10">
-              <MotionReveal direction="right" className="lg:col-span-5 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ff4148]">
-                  Workshop Comparison
-                </p>
-                <h3 className="font-display text-2xl sm:text-4xl font-bold uppercase">
-                  Bay & Engine Care
-                </h3>
-                <p className="text-sm text-neutral-400">
-                  Slide to inspect real Karachi workshop work.
-                </p>
-                <Link
-                  to="/gallery"
-                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white bg-[#181818] border border-white/15 hover:border-[#e3262e] px-4 py-2.5 rounded-md transition-colors"
-                >
-                  <span>Open Full Gallery</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </Link>
-              </MotionReveal>
-              <MotionReveal direction="left" className="lg:col-span-7">
-                <BeforeAfterSlider
-                  beforeUrl={featuredProject.beforeImageUrl}
-                  afterUrl={featuredProject.afterImageUrl}
-                  title={featuredProject.title}
-                />
-              </MotionReveal>
-            </div>
-          )}
         </div>
       </section>
 
@@ -494,13 +421,15 @@ export function HomePage() {
               ))}
             </div>
 
-            <Link
-              to="/service-areas"
+            <a
+              href={WORKSHOP_GOOGLE_MAPS_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#ff4148] hover:text-white"
             >
-              <span>Workshop Directions</span>
+              <span>Open Workshop in Google Maps</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            </a>
           </div>
 
           <div className="lg:col-span-7 space-y-5">
@@ -562,13 +491,13 @@ export function HomePage() {
             <div className="bg-gradient-to-r from-[#191112] via-[#131313] to-[#111111] border border-white/15 rounded-xl p-7 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ff4148]">
-                  Appointment-Based Service
+                  Appointment-Based · Sat – Thu
                 </p>
                 <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase leading-none">
                   Ready for <span className="text-[#e3262e]">Expert Care?</span>
                 </h2>
                 <p className="text-sm text-neutral-300">
-                  Schedule diagnostics, ECM programming, or bodywork in Bagh-e-Malir.
+                  Book your afternoon bay slot starting from 2:00 PM in Bagh-e-Malir.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 shrink-0">
@@ -611,11 +540,20 @@ export function HomePage() {
               <div className="divide-y divide-white/10 border-y border-white/10">
                 <div className="py-3.5 flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-[#e3262e] shrink-0 mt-0.5" />
-                  <div>
+                  <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                       Workshop Address
                     </p>
-                    <p className="text-sm text-white mt-0.5">{settings.address}</p>
+                    <p className="text-sm text-white">{settings.address}</p>
+                    <a
+                      href={WORKSHOP_GOOGLE_MAPS_LINK}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#ff4148] hover:text-white"
+                    >
+                      <span>Open in Google Maps</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </div>
                 <div className="py-3.5 flex items-start gap-3">

@@ -12,7 +12,7 @@ initDatabase();
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json({ limit: '6mb' }));
+app.use(express.json({ limit: '25mb' }));
 
 function safeJsonParse<T>(raw: string, fallback: T): T {
   try {
@@ -152,10 +152,15 @@ app.get('/api/appointments/availability', (req, res) => {
     res.status(400).json({ error: 'Invalid date format. Expected YYYY-MM-DD.' });
     return;
   }
+  const dayOfWeek = new Date(`${date}T12:00:00`).getDay();
+  if (dayOfWeek === 5) {
+    res.json({ date, closed: true, slots: [] });
+    return;
+  }
   const settings = getSettings() as { availableTimeSlots?: string[] };
   const allSlots = Array.isArray(settings.availableTimeSlots)
     ? settings.availableTimeSlots
-    : ['10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM', '04:30 PM', '06:00 PM'];
+    : ['02:00 PM', '03:30 PM', '05:00 PM', '06:30 PM', '08:00 PM', '09:30 PM'];
 
   const rows = db
     .prepare(
@@ -165,8 +170,70 @@ app.get('/api/appointments/availability', (req, res) => {
   const booked = new Set(rows.map((r) => r.appointment_time));
   res.json({
     date,
+    closed: false,
     slots: allSlots.map((slot) => ({ time: slot, available: !booked.has(slot) })),
   });
+});
+
+// ================= GALLERY MEDIA ROUTES =================
+
+app.get('/api/gallery', (_req, res) => {
+  const rows = db
+    .prepare('SELECT id, type, src, poster, alt FROM gallery_items ORDER BY sort_order ASC, id DESC')
+    .all() as { id: number; type: string; src: string; poster: string; alt: string }[];
+  res.json({
+    items: rows.map((r) => ({
+      id: String(r.id),
+      type: r.type === 'video' ? 'video' : 'image',
+      src: String(r.src),
+      poster: String(r.poster || ''),
+      alt: String(r.alt || 'The Auto Lab Workshop Gallery'),
+    })),
+  });
+});
+
+const galleryCreateSchema = z.object({
+  type: z.enum(['image', 'video']),
+  src: z.string().trim().min(5, 'Please provide a valid photo or video URL/file').max(20_000_000),
+  poster: z.string().trim().max(5_000_000).default(''),
+  alt: z.string().trim().max(160).default('The Auto Lab Workshop Gallery'),
+});
+
+app.post('/api/gallery', (req, res) => {
+  const parsed = galleryCreateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid gallery media' });
+    return;
+  }
+  const { type, src, poster, alt } = parsed.data;
+  const maxOrderRow = db.prepare('SELECT COALESCE(MAX(sort_order), 0) as maxOrder FROM gallery_items').get() as {
+    maxOrder: number;
+  };
+  const nextOrder = Number(maxOrderRow?.maxOrder || 0) + 1;
+
+  const result = db
+    .prepare('INSERT INTO gallery_items (type, src, poster, alt, sort_order) VALUES (?, ?, ?, ?, ?)')
+    .run(type, src, poster, alt, nextOrder);
+
+  res.status(201).json({
+    item: {
+      id: String(Number(result.lastInsertRowid)),
+      type,
+      src,
+      poster,
+      alt,
+    },
+  });
+});
+
+app.delete('/api/gallery/:id', (req, res) => {
+  const idNum = Number(req.params.id);
+  if (!Number.isFinite(idNum) || idNum <= 0) {
+    res.status(400).json({ error: 'Invalid gallery item ID' });
+    return;
+  }
+  db.prepare('DELETE FROM gallery_items WHERE id = ?').run(idNum);
+  res.json({ deleted: true });
 });
 
 const inquirySchema = z.object({

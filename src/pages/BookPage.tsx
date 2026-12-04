@@ -1,7 +1,8 @@
 import { useSearchParams } from 'react-router-dom';
-import { MapPin, Clock, Phone } from 'lucide-react';
+import { MapPin, Clock, Phone, ArrowUpRight } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { AppointmentForm } from '../components/AppointmentForm';
+import { WORKSHOP_GOOGLE_MAPS_LINK } from '../data/galleryMedia';
 
 export function BookPage() {
   const [params] = useSearchParams();
@@ -19,7 +20,7 @@ export function BookPage() {
             Book a <span className="text-[#e3262e]">Workshop</span> Visit
           </h1>
           <p className="text-sm sm:text-base text-neutral-400 max-w-2xl">
-            Reserve a dedicated diagnostic or mechanical inspection slot at our Bagh-e-Malir workshop in Karachi.
+            Reserve a dedicated diagnostic or mechanical inspection slot starting from 2:00 PM (Saturday – Thursday, Friday Off).
           </p>
         </div>
       </section>
@@ -32,7 +33,18 @@ export function BookPage() {
               <div className="space-y-3 text-sm text-neutral-300">
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-[#e3262e] shrink-0 mt-0.5" />
-                  <span>{data?.settings.address}</span>
+                  <div className="space-y-1">
+                    <p>{data?.settings.address}</p>
+                    <a
+                      href={WORKSHOP_GOOGLE_MAPS_LINK}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#ff4148] hover:text-white"
+                    >
+                      <span>Open in Google Maps</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <Clock className="w-4 h-4 text-[#e3262e] shrink-0 mt-0.5" />
@@ -50,7 +62,7 @@ export function BookPage() {
                 Appointment-Based Bays
               </h3>
               <p className="text-sm text-neutral-400 leading-relaxed">
-                We operate strictly by appointment so each vehicle receives dedicated diagnostic, programming, or mechanical bay time without crowding.
+                Bays operate Saturday through Thursday starting from 2:00 PM (closed Fridays) so each vehicle receives focused attention.
               </p>
             </div>
           </div>
